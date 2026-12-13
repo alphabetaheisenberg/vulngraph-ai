@@ -1,0 +1,6 @@
+# Opens database ports to this computer only, for running the API outside Docker.
+services:
+  postgres:
+    ports: ["127.0.0.1:5432:5432"]
+  neo4j:
+    ports: ["127.0.0.1:7687:7687"]

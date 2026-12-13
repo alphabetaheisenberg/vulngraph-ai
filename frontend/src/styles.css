@@ -1,0 +1,12 @@
+@import "tailwindcss";
+:root { color-scheme: dark; }
+body { @apply bg-slate-900 text-slate-200 font-sans; }
+main { @apply mx-auto max-w-6xl p-4 space-y-5; }
+h1 { @apply text-2xl font-semibold; }
+input, select { @apply rounded border border-slate-600 bg-slate-800 px-3 py-2; }
+button { @apply rounded bg-indigo-600 px-3 py-2 font-medium disabled:opacity-50 cursor-pointer; }
+form, .row { @apply flex flex-wrap items-center gap-3; }
+table { @apply w-full text-left text-sm; }
+td, th { @apply border-b border-slate-700 p-2 align-top; }
+.CRITICAL { @apply text-red-400; } .HIGH { @apply text-orange-400; }
+.MEDIUM { @apply text-yellow-300; } .LOW { @apply text-sky-300; }

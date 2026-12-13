@@ -1,0 +1,5 @@
+[tool.ruff]
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E4", "E70", "E71", "E72", "E9", "F"]

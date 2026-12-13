@@ -1,0 +1,7 @@
+{"bomFormat":"CycloneDX","specVersion":"1.6",
+"metadata":{"component":{"bom-ref":"app","type":"application","name":"Demo E-Commerce Platform"}},
+"components":[
+{"bom-ref":"web","name":"synthetic-web","purl":"pkg:pypi/synthetic-web@2.0.0"},
+{"bom-ref":"parser","name":"synthetic-parser","purl":"pkg:pypi/synthetic-parser@1.9.0"},
+{"bom-ref":"nov","name":"synthetic-unversioned"}],
+"dependencies":[{"ref":"app","dependsOn":["web"]},{"ref":"web","dependsOn":["parser"]}]}
