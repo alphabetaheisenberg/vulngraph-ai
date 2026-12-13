@@ -7,11 +7,11 @@ traces dependency paths, ranks findings with a documented score, and answers que
 | Area | State |
 |---|---|
 | Version matching (PyPI, npm, Go, Cargo, Maven), alias merging, risk score, SBOM parsing | Implemented and unit tested |
-| Login, roles, tenant isolation, upload, scan jobs (PostgreSQL) | Implemented, tested against PostgreSQL |
-| Website (overview, scans, graph, assistant) | Builds; not tried in a browser |
-| Live OSV, KEV, EPSS, NVD, GitHub calls | Implemented; only simulated in tests |
-| Neo4j graph | Implemented; test exists but has not been run |
-| Docker setup, CI workflow | Written; not run |
+| Login, roles, tenant isolation, upload, scan jobs (PostgreSQL) | Implemented and tested against PostgreSQL, locally and in GitHub Actions |
+| Website (overview, scans, graph, assistant) | Tried in a browser with the demo data. Other roles and uploading your own SBOM through the page are untested |
+| Neo4j graph | Tested in GitHub Actions and shown working in the browser |
+| Docker setup | Started successfully with `docker compose up --build` on Windows; images build in CI |
+| Live OSV, KEV, EPSS, NVD, GitHub calls | Implemented; only simulated in tests, not yet checked against the live services |
 | Semantic search model, LLM wording | Optional; not run |
 | Not built | XML SBOMs, schema validation, CPE matching, scheduled bulk sync, audit log, settings and user screens, charts over time, benchmarks |
 
