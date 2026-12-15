@@ -1,4 +1,4 @@
-# Interview preparation (first 20 questions)
+# Interview preparation
 
 Answers describe the code as it is. Say "not implemented" or "not tested yet" where the README says so.
 
@@ -47,7 +47,6 @@ Answers describe the code as it is. Say "not implemented" or "not tested yet" wh
 
 **20. What was not tested against real services?** OSV, GitHub, NVD, KEV, EPSS, Neo4j, Docker and the embedding model were not run against real services. Matching, scoring, merging, the API with PostgreSQL, and the website build were tested.
 
-# Questions 21 to 40
 
 ## Data engineering
 **21. Where is ETL in this project?** Extract: the source calls in `intel.py` and `sources.py`. Transform: `to_osv`, `merge.groups`, `matching.match`. Load: findings in PostgreSQL and the graph. It runs once per scan; scheduled bulk syncing is not built, so say "on-demand ETL".
@@ -93,3 +92,49 @@ Answers describe the code as it is. Say "not implemented" or "not tested yet" wh
 **39. What is the most important design decision?** Matching is deterministic and the LLM never decides whether something is affected. Doubt stays visible as UNKNOWN or POTENTIALLY_AFFECTED.
 
 **40. Three-minute demo?** Run the seed, sign in, open Scans for the demo application, show the transitive path and score breakdown, show the graph, then ask the assistant about transitive dependencies and point out the citations and limitations.
+
+
+## Walking through real results
+These use the scan of `log4j-core 2.14.1` in the project's own test run.
+
+**41. Walk me through scanning Log4j 2.14.1.** The upload stores the file and marks `log4j` as direct (path app > log4j). Scan creates a job. The worker asks OSV for advisories, then GitHub, then KEV, EPSS and NVD. `merge.groups` joins records sharing an ID or alias, `matching.match` checks 2.14.1 against each range, and `risk.score` ranks the result. Findings replace the old ones in one step, and the graph is updated if Neo4j is configured.
+
+**42. Why does CVE-2021-44228 score 95?** CVSS 10.0 gives 40, KEV gives 25, EPSS of 0.99999 gives 20, default application criticality 0.5 gives 5, and a direct dependency gives 5. Total 95, shown as "up to 95" because no signal was missing. I checked the EPSS value against FIRST's own API.
+
+**43. Why are some CVSS 7.5 findings MEDIUM but a CVSS 8.6 finding HIGH?** The score mixes signals. A 7.5 gives 30 CVSS points, and with 10 points of context a score near 40 implies an EPSS close to zero. The 8.6 finding scored 64.3, which implies a very high EPSS. That is the point of using more than CVSS, but the weights are my own choice and should be said so.
+
+**44. How did the records for one CVE become one finding?** OSV and GitHub both used the ID GHSA-jfh8-c2jp-5v3q, so they were grouped and shown as one finding with two sources. NVD was attached through the CVE ID. Descriptions were never compared.
+
+**45. What if sources disagree?** On Log4j all three gave CVSS 10. If one said affected and another not, the finding would be POTENTIALLY_AFFECTED. Scores are shown per source, and the highest is used in ranking.
+
+**46. How did you check the results were right?** Unit tests with made-up data, PostgreSQL and Neo4j tests in GitHub Actions, and a real scan compared with known facts: Log4Shell is in KEV, is fixed in 2.15.0, and has a CVSS of 10. I did not independently verify the newer 2026 findings, so I would check their advisory links before relying on them.
+
+## Design questions
+**47. What does NVD add when OSV and GitHub already exist?** Those two give package-level version ranges. NVD adds its own CVSS, weakness types (CWE) and analysis status. Its product matching uses CPE names, which are less precise for libraries, so it is used for enrichment here, not to decide whether a package is affected.
+
+**48. What is UNKNOWN versus POTENTIALLY_AFFECTED?** UNKNOWN means the rule could not be evaluated, such as a missing version. POTENTIALLY_AFFECTED means sources disagree or evidence conflicts. Neither is shown as confirmed.
+
+**49. How would you add scheduled syncing? (Not built.)** Keep a checkpoint per source. For NVD, fetch by last-modified date in windows of at most 120 days. Download EPSS and KEV daily in bulk. Store records in PostgreSQL so scans read locally and the NVD request limits stop mattering.
+
+**50. How would you add CPE matching? (Not built.)** Parse NVD's applicability rules (vendor, product, version bounds, AND/OR logic) and compare them with a component's CPE. It is needed for software without ecosystem advisories, and results should be POTENTIALLY_AFFECTED unless the evidence is exact.
+
+**51. What does the SBOM upload check?** It accepts CycloneDX JSON versions 1.4 to 1.7, rejects duplicate references, limits size (10 MB) and component count, and records warnings for missing or invalid PURLs and unknown dependency references. It does not validate against the official JSON schema, and XML is not supported.
+
+## Operations and honesty
+**52. What does Docker Compose do here?** It starts PostgreSQL and Neo4j, waits for them to be healthy, runs migrations and the API, then starts the worker and the website. Data lives in volumes, so `docker compose down` keeps it and `down -v` deletes it.
+
+**53. What does a green CI run prove?** The tests pass on a clean machine against real PostgreSQL and Neo4j, the website builds and the images build. It does not prove the live sources are reachable, because the tests use simulated responses.
+
+**54. How are secrets handled?** `.env` is excluded from Git and `SECRET_KEY` must be set or the app will not start. Demo accounts are for local use and the seed refuses to run when `ENVIRONMENT=production`. Weaknesses: one shared signing key with no rotation, and demo passwords appear in the README.
+
+**55. What security tests exist?** Cross-tenant access, forged tokens, viewer permissions, and login throttling. Missing: tests for oversized uploads, malicious XML (XML is not accepted at all), and injection attempts.
+
+**56. How is a transitive vulnerability shown?** Each finding stores the path from the root, shown under the package name, and the graph view highlights what leads to the vulnerable package. The assistant can filter by transitive.
+
+**57. How would you connect an LLM?** Set `LLM_BASE_URL` and `LLM_MODEL` (Ollama's address is `http://localhost:11434/v1`). Without them the assistant still answers using rules. The LLM wording path was tested only with a stand-in.
+
+**58. Is this production-ready?** No. It has not been security audited and has no scheduled sync, audit log, user management screens, backups or monitoring. It is a working, tested prototype.
+
+**59. What is the biggest limitation?** Each scan depends on the sources being reachable at that moment, and findings use only the latest SBOM per application. There is no history of how risk changes over time.
+
+**60. How would you measure performance? (Not built.)** Time SBOM parsing, matching and graph writes at different SBOM sizes, plus query latency, and report the real numbers. I have not done this, so I would not quote throughput figures.
