@@ -50,6 +50,12 @@ function Row({ f }: { f: Finding }) {
         <tr><td colSpan={7}>
           <p>{f.status}. Score {f.score} (up to {f.score_max}). Missing: {f.missing.join(", ") || "nothing"}.</p>
           <p>{Object.entries(f.breakdown).map(([k, v]) => `${k}: ${v ?? "unknown"}`).join(", ")}</p>
+          <p>Scores by source: {[...f.sources.map((s) => `${s.source} ${s.cvss ?? "unknown"}`),
+            ...Object.values(f.nvd ?? {}).map((n) => `NVD ${n.cvss ?? "unknown"}`)].join(", ")}</p>
+          {Object.entries(f.nvd ?? {}).map(([id, n]) => (
+            <p key={id}>NVD {id}: status {n.status ?? "unknown"}; weaknesses {n.cwes.join(", ") || "none listed"}. {n.description?.slice(0, 400)}</p>
+          ))}
+          {!Object.keys(f.nvd ?? {}).length && <p>No NVD record was retrieved for this finding.</p>}
           {f.sources.map((s) => (
             <p key={s.source + s.advisory}>{s.source} {s.advisory}: {s.evidence}{" "}
               {s.references.filter((u) => /^https?:/.test(u)).slice(0, 3).map((u, i) => (

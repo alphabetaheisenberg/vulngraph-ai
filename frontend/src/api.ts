@@ -2,7 +2,8 @@ export type Finding = {
   id: string; component: string; relation: string; path: string[] | null; status: string;
   priority: string; score: number; score_max: number; missing: string[];
   breakdown: Record<string, number | null>;
-  sources: { advisory: string; source: string; evidence: string; fixed?: string[]; references: string[] }[];
+  nvd?: Record<string, { status: string | null; cvss: number | null; cwes: string[]; description: string | null }>;
+  sources: { advisory: string; source: string; cvss?: number | null; evidence: string; fixed?: string[]; references: string[] }[];
 };
 export type Results = {
   last_scan: null | { status: string; error: string | null; unchecked?: { component: string; reason: string }[]; source_errors?: string[] };
